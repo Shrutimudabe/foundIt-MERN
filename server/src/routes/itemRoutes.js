@@ -1,0 +1,10 @@
+import { Router } from 'express';
+import multer from 'multer'; import path from 'path'; import crypto from 'crypto';
+import { protect } from '../middleware/auth.js';
+import { createItem, listItems, getItem, updateItem, deleteItem, myItems, matches } from '../controllers/itemController.js';
+const router = Router();
+const storage = multer.diskStorage({ destination: 'uploads/', filename: (req,file,cb) => cb(null, `${crypto.randomUUID()}${path.extname(file.originalname).toLowerCase()}`) });
+const upload = multer({ storage, limits: { fileSize: 3*1024*1024 }, fileFilter: (req,file,cb) => cb(null, ['image/jpeg','image/png','image/webp'].includes(file.mimetype)) });
+router.get('/', listItems); router.get('/mine', protect, myItems); router.get('/:id/matches', protect, matches); router.get('/:id', getItem);
+router.post('/', protect, upload.single('image'), createItem); router.put('/:id', protect, upload.single('image'), updateItem); router.delete('/:id', protect, deleteItem);
+export default router;

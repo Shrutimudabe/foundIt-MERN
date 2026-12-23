@@ -1,0 +1,17 @@
+import 'express-async-errors';
+import 'dotenv/config';
+import express from 'express'; import cors from 'cors'; import helmet from 'helmet'; import morgan from 'morgan'; import rateLimit from 'express-rate-limit';
+import path from 'path'; import { fileURLToPath } from 'url';
+import { connectDB } from './config/db.js';
+import authRoutes from './routes/authRoutes.js'; import itemRoutes from './routes/itemRoutes.js'; import claimRoutes from './routes/claimRoutes.js';
+import { notFound, errorHandler } from './middleware/errorHandler.js';
+const app = express(); const __dirname = path.dirname(fileURLToPath(import.meta.url));
+app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
+app.use(cors({ origin: process.env.CLIENT_URL || 'http://localhost:5173' })); app.use(express.json({ limit: '1mb' })); app.use(morgan('dev'));
+app.use('/uploads', express.static(path.resolve(__dirname, '../uploads')));
+app.use('/api', rateLimit({ windowMs: 15*60*1000, limit: 300, standardHeaders: 'draft-7', legacyHeaders: false }));
+app.get('/api/health', (req,res) => res.json({ status: 'ok', service: 'FoundIt API' }));
+app.use('/api/auth', authRoutes); app.use('/api/items', itemRoutes); app.use('/api/claims', claimRoutes);
+app.use(notFound); app.use(errorHandler);
+const port = process.env.PORT || 5000;
+connectDB().then(() => app.listen(port, () => console.log(`FoundIt API running on ${port}`))).catch(err => { console.error('Database connection failed:', err.message); process.exit(1); });
