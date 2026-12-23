@@ -1,3 +1,4 @@
+
 # FoundIt — MERN Lost & Found Portal
 
 A small full-stack application for reporting lost/found belongings, discovering community reports, suggesting potential matches, and managing ownership claims.
@@ -85,3 +86,6 @@ Matching is a deterministic heuristic, not AI. It requires opposite report types
 - JWT is stored in localStorage for assessment simplicity; production should consider secure, httpOnly cookies and CSRF protections.
 - No email notifications, automated tests, moderation, pagination controls, or deployment pipeline yet.
 - Matching is heuristic and may return false positives; users must verify ownership manually.
+=======
+# foundIt-MERN
+>>>>>>> 9c9f817b7928e9da295a9188179867dd7ad01f82
